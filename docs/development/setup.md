@@ -1,22 +1,27 @@
 # Development Environment Setup
 
-This guide helps you set up your development environment for working on this Rust project.
+This guide helps you set up your development environment for working on this Python project with Django.
 
 ## 📋 Prerequisites
 
 ### Required Software
 
-1. **Rust** (latest stable version)
-   ```bash
-   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-   ```
+1. **Python** (version 3.11+ recommended)
+   - **macOS**: `brew install python@3.11`
+   - **Ubuntu**: `sudo apt-get install python3.11 python3.11-venv python3.11-dev`
+   - **Windows**: Download from [python.org](https://www.python.org/downloads/)
 
 2. **PostgreSQL** (version 14+)
    - **macOS**: `brew install postgresql@14`
    - **Ubuntu**: `sudo apt-get install postgresql-14`
    - **Windows**: Download from [postgresql.org](https://www.postgresql.org/download/)
 
-3. **Git**
+3. **Redis** (version 7+)
+   - **macOS**: `brew install redis`
+   - **Ubuntu**: `sudo apt-get install redis-server`
+   - **Windows**: Download from [redis.io](https://redis.io/download)
+
+4. **Git**
    ```bash
    # macOS
    brew install git
@@ -30,20 +35,28 @@ This guide helps you set up your development environment for working on this Rus
 ### Recommended Tools
 
 1. **Visual Studio Code** with extensions:
-   - rust-analyzer
-   - CodeLLDB (debugger)
-   - Better TOML
+   - Python
+   - Django
+   - Pylance
+   - Black Formatter
+   - isort
    - GitLens
+   - Docker
 
-2. **Database Client**:
+2. **Package Management**:
+   - **Poetry** (recommended): `pip install poetry`
+   - Or **pip-tools**: `pip install pip-tools`
+
+3. **Database Client**:
    - DBeaver (cross-platform)
    - pgAdmin (web-based)
    - TablePlus (macOS)
 
-3. **API Testing**:
+4. **API Testing**:
    - Postman
    - Insomnia
    - `curl` (command line)
+   - HTTPie (`pip install httpie`)
 
 ## 🚀 Quick Setup
 
@@ -51,13 +64,27 @@ This guide helps you set up your development environment for working on this Rus
 
 ```bash
 git clone <repository-url>
-cd projectguide-rust
+cd projectguide-python
 ```
 
-### 2. Install Rust Dependencies
+### 2. Set Up Python Environment
 
 ```bash
-cargo build
+# Create virtual environment
+python3.11 -m venv venv
+
+# Activate virtual environment
+# macOS/Linux:
+source venv/bin/activate
+# Windows:
+# venv\Scripts\activate
+
+# Install dependencies (Poetry - recommended)
+poetry install
+poetry install --with dev  # Include development dependencies
+
+# OR install dependencies (pip)
+pip install -r requirements/development.txt
 ```
 
 ### 3. Set Up Database
@@ -67,8 +94,12 @@ cargo build
 brew services start postgresql@14  # macOS
 sudo systemctl start postgresql    # Linux
 
+# Start Redis service
+brew services start redis  # macOS
+sudo systemctl start redis  # Linux
+
 # Create database
-createdb projectguide_rust
+createdb projectguide_python
 
 # Set up environment variables
 cp .env.example .env
@@ -78,24 +109,27 @@ cp .env.example .env
 ### 4. Run Database Migrations
 
 ```bash
-# Install sqlx-cli if not already installed
-cargo install sqlx-cli
+python manage.py makemigrations
+python manage.py migrate
 
-# Run migrations
-sqlx migrate run
-
-# Or if using the build script
-cargo run --bin migrate
+# Create superuser (optional)
+python manage.py createsuperuser
 ```
 
 ### 5. Run the Application
 
 ```bash
-# Development mode with auto-reload
-cargo run
+# Development server
+python manage.py runserver
 
-# Or with specific features
-cargo run --features postgres
+# With custom host/port
+python manage.py runserver 0.0.0.0:8000
+
+# Start Celery worker (if using background tasks)
+celery -A config worker -l info
+
+# Start Celery beat scheduler (if using periodic tasks)
+celery -A config beat -l info
 ```
 
 ## 🔧 Detailed Configuration
@@ -105,24 +139,39 @@ cargo run --features postgres
 Create a `.env` file in the project root:
 
 ```env
+# Django Configuration
+DEBUG=True
+SECRET_KEY=your-super-secret-django-key-here
+DJANGO_SETTINGS_MODULE=config.settings.development
+
 # Database Configuration
-DATABASE_URL=postgresql://username:password@localhost/projectguide_rust
+DATABASE_URL=postgresql://username:password@localhost/projectguide_python
 DATABASE_MAX_CONNECTIONS=10
 
 # Server Configuration
 SERVER_HOST=127.0.0.1
-SERVER_PORT=8080
+SERVER_PORT=8000
 
 # Authentication
 JWT_SECRET=your-super-secret-jwt-key-here
 JWT_EXPIRATION_HOURS=24
 
+# Redis Configuration
+REDIS_URL=redis://localhost:6379/0
+
+# Celery Configuration
+CELERY_BROKER_URL=redis://localhost:6379/1
+CELERY_RESULT_BACKEND=redis://localhost:6379/2
+
 # Logging
-RUST_LOG=info,projectguide_rust=debug
-RUST_LOG_STYLE=always
+LOG_LEVEL=DEBUG
+LOG_FORMAT=verbose
 
 # CORS (if needed)
-CORS_ORIGINS=http://localhost:3000,http://localhost:8080
+CORS_ORIGINS=http://localhost:3000,http://localhost:8000
+
+# Email Configuration (optional)
+EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
 ```
 
 ### Database Setup
@@ -223,38 +272,58 @@ Create `.vscode/tasks.json`:
 ### Unit Tests
 
 ```bash
-# Run all unit tests
-cargo test
+# Run all tests
+pytest
 
-# Run tests with output
-cargo test -- --nocapture
+# Run tests with verbose output
+pytest -v
 
-# Run specific test
-cargo test test_user_creation
+# Run specific test file
+pytest tests/unit/test_user.py
 
-# Run tests in package
-cargo test -p projectguide_rust
+# Run specific test function
+pytest tests/unit/test_user.py::test_user_creation
+
+# Run tests with coverage
+pytest --cov=apps
+pytest --cov-report=html
 ```
 
 ### Integration Tests
 
 ```bash
 # Run integration tests
-cargo test --test integration
+pytest tests/integration/
 
 # Run specific integration test
-cargo test --test integration user_api_tests
+pytest tests/integration/test_user_api.py
+
+# Run tests with coverage for integration tests
+pytest tests/integration/ --cov=apps --cov-report=html
+```
+
+### End-to-End Tests
+
+```bash
+# Run e2e tests
+pytest tests/e2e/
+
+# Run e2e tests with specific browser
+pytest tests/e2e/ --browser chrome
 ```
 
 ### Test with Database
 
 ```bash
 # Setup test database
-createdb projectguide_rust_test
+createdb projectguide_python_test
 
 # Run tests with test database
-export DATABASE_URL=postgresql://username:password@localhost/projectguide_rust_test
-cargo test
+export DATABASE_URL=postgresql://username:password@localhost/projectguide_python_test
+pytest
+
+# Or use pytest configuration
+pytest --ds=tests.settings
 ```
 
 ## 📝 Development Workflow
@@ -268,9 +337,15 @@ git checkout -b feature/your-feature-name
 # Make changes...
 
 # Run tests
-cargo test
-cargo clippy
-cargo fmt
+pytest
+black --check .
+isort --check-only .
+flake8 .
+mypy .
+
+# Format code (if checks fail)
+black .
+isort .
 
 # Commit changes
 git add .
@@ -281,32 +356,47 @@ git commit -m "feat: implement your feature"
 
 ```bash
 # Format code
-cargo fmt
+black .
+isort .
 
 # Lint code
-cargo clippy -- -D warnings
+flake8 .
+mypy .
 
 # Run security audit
-cargo audit
+safety check
+# or
+bandit -r apps/
 
-# Check documentation
-cargo doc --no-deps
+# Run pre-commit hooks
+pre-commit run --all-files
+
+# Check for missing migrations
+python manage.py makemigrations --dry-run
+
+# Check Django system
+python manage.py check --deploy
 ```
 
 ### 3. Database Operations
 
 ```bash
 # Create new migration
-sqlx migrate add create_users_table
+python manage.py makemigrations
 
 # Run migrations
-sqlx migrate run
+python manage.py migrate
 
-# Revert migration
-sqlx migrate revert
+# Show migration status
+python manage.py showmigrations
 
-# Check migration status
-sqlx migrate info
+# Create specific app migration
+python manage.py makemigrations your_app_name
+
+# Reset migrations (development only)
+python manage.py migrate your_app_name zero
+python manage.py makemigrations your_app_name
+python manage.py migrate
 ```
 
 ## 🐛 Common Issues & Solutions
@@ -318,6 +408,10 @@ sqlx migrate info
 # Solution: Check PostgreSQL is running
 brew services list | grep postgresql
 brew services start postgresql@14
+
+# Check Redis is running
+brew services list | grep redis
+brew services start redis
 ```
 
 **Problem**: Permission denied
@@ -326,11 +420,40 @@ brew services start postgresql@14
 psql -U postgres
 \l  # List databases
 \du  # List users
+
+# Create database and user
+CREATE DATABASE projectguide_python;
+CREATE USER projectguide_user WITH PASSWORD 'your_password';
+GRANT ALL PRIVILEGES ON DATABASE projectguide_python TO projectguide_user;
 ```
 
-### Compilation Issues
+### Environment Issues
 
-**Problem**: `sqlx` compilation errors
+**Problem**: Module import errors
+```bash
+# Solution: Check virtual environment activation
+which python
+python --version
+
+# Reinstall dependencies
+pip install -r requirements/development.txt
+
+# Or with Poetry
+poetry install
+```
+
+**Problem**: Django settings not found
+```bash
+# Solution: Check DJANGO_SETTINGS_MODULE environment variable
+export DJANGO_SETTINGS_MODULE=config.settings.development
+
+# Or specify in manage.py
+python manage.py settings --settings=config.settings.development
+```
+
+### Dependencies Issues
+
+**Problem**: psycopg2 installation error
 ```bash
 # Solution: Install postgres development libraries
 # macOS
@@ -338,24 +461,40 @@ brew install postgresql
 
 # Ubuntu
 sudo apt-get install libpq-dev
+
+# Then install psycopg2-binary
+pip install psycopg2-binary
 ```
 
-**Problem**: Feature flag issues
+**Problem**: Poetry compatibility issues
 ```bash
-# Solution: Run with specific features
-cargo run --features postgres
+# Solution: Update Poetry or use pip
+poetry self update
+
+# Or use pip-tools
+pip install pip-tools
+pip-compile requirements/development.in
 ```
 
 ### Performance Issues
 
-**Problem**: Slow compilation
+**Problem**: Slow development server
 ```bash
-# Solution: Use cargo-watch for development
-cargo install cargo-watch
-cargo watch -x run
+# Solution: Use Django's development server with reload
+python manage.py runserver --noreload
 
-# Or use cargo-chef for faster Docker builds
-cargo install cargo-chef
+# Use Django Debug Toolbar for debugging
+pip install django-debug-toolbar
+```
+
+**Problem**: Slow tests
+```bash
+# Solution: Run tests in parallel
+pip install pytest-xdist
+pytest -n auto
+
+# Use pytest-database for faster test database setup
+pip install pytest-django
 ```
 
 ## 📚 Useful Commands
@@ -363,24 +502,27 @@ cargo install cargo-chef
 ### Development Commands
 
 ```bash
-# Watch for changes and auto-restart
-cargo watch -x run
+# Start development server with auto-reload
+python manage.py runserver
 
 # Run with debug logs
-RUST_LOG=debug cargo run
+LOG_LEVEL=DEBUG python manage.py runserver
 
 # Run on different port
-SERVER_PORT=3000 cargo run
+python manage.py runserver 0.0.0.0:3000
 
-# Run with specific features
-cargo run --features postgres,grpc
+# Django shell
+python manage.py shell
+
+# Django shell with specific settings
+python manage.py shell --settings=config.settings.development
 ```
 
 ### Database Commands
 
 ```bash
 # Connect to database
-psql -U username -h localhost -d projectguide_rust
+psql -U username -h localhost -d projectguide_python
 
 # Show tables
 \dt
@@ -389,49 +531,106 @@ psql -U username -h localhost -d projectguide_rust
 \d users
 
 # Run SQL file
-psql -U username -h localhost -d projectguide_rust -f schema.sql
+psql -U username -h localhost -d projectguide_python -f schema.sql
+
+# Django database shell
+python manage.py dbshell
+
+# Django database operations
+python manage.py makemigrations
+python manage.py migrate
+python manage.py showmigrations
 ```
 
 ### Testing Commands
 
 ```bash
 # Run tests with coverage
-cargo install cargo-tarpaulin
-cargo tarpaulin --out html
+pytest --cov=apps --cov-report=html
+
+# Run tests in parallel
+pytest -n auto
+
+# Run specific test markers
+pytest -m unit
+pytest -m integration
+pytest -m slow
+
+# Generate coverage badge
+pip install coverage-badge
+coverage badge -o docs/coverage.svg
 
 # Run benchmarks
-cargo bench
+pip install pytest-benchmark
+pytest --benchmark-only
 
-# Run documentation tests
-cargo test --doc
+# Run Django management command tests
+python manage.py test
 ```
 
 ## 🔍 Debugging
 
-### Using GDB/LLDB
+### Using Python Debuggers
 
 ```bash
-# Build with debug symbols
-cargo build
+# Use Python built-in debugger
+python -m pdb manage.py runserver
 
-# Debug with lldb (macOS)
-lldb target/debug/projectguide-rust
+# Use ipdb (enhanced debugger)
+pip install ipdb
+python -m ipdb manage.py runserver
 
-# Debug with gdb (Linux)
-gdb target/debug/projectguide-rust
+# Debug with VS Code
+# Set breakpoints in code and use VS Code debugger
+```
+
+### Django Debug Tools
+
+```bash
+# Install Django Debug Toolbar
+pip install django-debug-toolbar
+
+# Install Django Extensions for shell_plus
+pip install django-extensions
+
+# Enhanced shell with auto-loaded models
+python manage.py shell_plus
+
+# Print SQL queries
+python manage.py shell_plus --print-sql
 ```
 
 ### Logging
 
 ```bash
 # Enable debug logging
-RUST_LOG=debug cargo run
+LOG_LEVEL=DEBUG python manage.py runserver
 
-# Enable SQL query logging
-RUST_LOG=sqlx=debug cargo run
+# Enable Django SQL logging
+python manage.py runserver --settings=config.settings.debug_sql
 
 # Structured JSON logging
-RUST_LOG_FORMAT=json cargo run
+LOG_FORMAT=json python manage.py runserver
+
+# Enable specific logger
+python manage.py runserver --log-level=DEBUG
+```
+
+### Performance Profiling
+
+```bash
+# Install profiling tools
+pip install django-silk
+pip install py-spy
+
+# Profile Django requests
+python manage.py runserver --with-silk
+
+# Profile running process
+py-spy top --pid <pid>
+
+# Profile with pytest
+pytest --profile
 ```
 
 ---
