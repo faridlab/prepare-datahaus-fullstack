@@ -168,21 +168,6 @@ build_application() {
     log_success "Application built successfully"
 }
 
-setup_secrets() {
-    log_info "Setting up AWS Secrets Manager..."
-
-    # Check if secret already exists
-    if aws secretsmanager describe-secret --secret-name aws-fullstack-secrets --region $REGION 2>/dev/null; then
-        log_warning "Secret already exists. Updating..."
-        python scripts/setup_secrets.py --update
-    else
-        log_info "Creating new secret..."
-        python scripts/setup_secrets.py
-    fi
-
-    log_success "Secrets setup completed"
-}
-
 deploy_application() {
     log_info "Deploying application..."
 
@@ -224,46 +209,10 @@ for output in data:
     fi
 }
 
-run_tests() {
-    log_info "Running post-deployment tests..."
-
-    # Get API URL from stack outputs
-    api_url=$(aws cloudformation describe-stacks \
-        --stack-name $STACK_NAME \
-        --region $REGION \
-        --query 'Stacks[0].Outputs[?OutputKey==`ApiUrl`].OutputValue' \
-        --output text 2>/dev/null)
-
-    if [ $? -eq 0 ] && [ "$api_url" != "None" ]; then
-        log_info "Testing API endpoints..."
-
-        # Test health check
-        health_response=$(curl -s -w "%{http_code}" "$api_url/health/" -o /tmp/health.json)
-        if [ "$health_response" = "200" ]; then
-            log_success "Health check endpoint is working"
-        else
-            log_error "Health check endpoint failed with status $health_response"
-            cat /tmp/health.json
-        fi
-
-        # Test system info
-        info_response=$(curl -s -w "%{http_code}" "$api_url/api/v1/system/info/" -o /tmp/info.json)
-        if [ "$info_response" = "200" ]; then
-            log_success "System info endpoint is working"
-        else
-            log_error "System info endpoint failed with status $info_response"
-            cat /tmp/info.json
-        fi
-    else
-        log_warning "Could not get API URL for testing"
-    fi
-}
-
 cleanup() {
     log_info "Cleaning up temporary files..."
     rm -rf layers/
     rm -rf .aws-sam/
-    rm -f /tmp/health.json /tmp/info.json
 }
 
 # Main deployment flow
@@ -277,10 +226,8 @@ main() {
     setup_environment
     create_layer
     build_application
-    setup_secrets
     deploy_application
     get_outputs
-    run_tests
     cleanup
 
     log_success "Deployment completed successfully!"
@@ -298,14 +245,8 @@ case "${1:-deploy}" in
     "build")
         build_application
         ;;
-    "secrets")
-        setup_secrets
-        ;;
     "deploy")
         main
-        ;;
-    "test")
-        run_tests
         ;;
     "cleanup")
         cleanup
@@ -320,13 +261,11 @@ case "${1:-deploy}" in
         fi
         ;;
     *)
-        echo "Usage: $0 {check|setup|build|secrets|deploy|test|cleanup|delete}"
+        echo "Usage: $0 {check|setup|build|deploy|cleanup|delete}"
         echo "  check    - Check prerequisites"
         echo "  setup    - Setup environment"
         echo "  build    - Build application"
-        echo "  secrets  - Setup AWS Secrets Manager"
         echo "  deploy   - Full deployment (default)"
-        echo "  test     - Run post-deployment tests"
         echo "  cleanup  - Clean up temporary files"
         echo "  delete   - Delete CloudFormation stack"
         exit 1

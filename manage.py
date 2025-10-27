@@ -6,7 +6,7 @@ import sys
 
 def main():
     """Run administrative tasks."""
-    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings.development')
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings.testing')
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:
@@ -16,11 +16,6 @@ def main():
             "forget to activate a virtual environment?"
         ) from exc
     execute_from_command_line(sys.argv)
-
-
-def main_cli():
-    """Entry point for poetry script."""
-    main()
 
 
 if __name__ == '__main__':

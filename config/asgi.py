@@ -1,5 +1,5 @@
 """
-ASGI config for projectguide-python project.
+ASGI config for AWS Full Stack Django project.
 
 It exposes the ASGI callable as a module-level variable named ``application``.
 
@@ -11,6 +11,6 @@ import os
 
 from django.core.asgi import get_asgi_application
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings.production')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings.lambda')
 
 application = get_asgi_application()

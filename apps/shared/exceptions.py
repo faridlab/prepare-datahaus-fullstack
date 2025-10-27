@@ -1,198 +1,206 @@
 """
-Shared exceptions for the application.
-
-This module contains custom exception classes that are used
-across different layers of the application.
+Custom exception handling for the application.
 """
-from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
-
+import logging
+import traceback
+from typing import Dict, Any
 from rest_framework import status
-from rest_framework.exceptions import APIException
+from rest_framework.response import Response
+from rest_framework.views import exception_handler
+from django.http import Http404
+from django.core.exceptions import ValidationError as DjangoValidationError
+
+logger = logging.getLogger(__name__)
 
 
-class AppException(APIException):
-    """
-    Base exception for application-specific errors.
+class APIError(Exception):
+    """Base API error class."""
 
-    This exception provides a structured way to handle application
-    errors with consistent error responses.
-    """
-
-    def __init__(
-        self,
-        detail: str,
-        status_code: int = status.HTTP_400_BAD_REQUEST,
-        error_code: Optional[str] = None,
-        extra_data: Optional[Dict[str, Any]] = None,
-    ) -> None:
-        """
-        Initialize the AppException.
-
-        Args:
-            detail: Human-readable error message
-            status_code: HTTP status code
-            error_code: Machine-readable error code
-            extra_data: Additional error data
-        """
-        self.error_code = error_code
-        self.extra_data = extra_data or {}
-        super().__init__(detail, status_code)
-
-    def to_dict(self) -> Dict[str, Any]:
-        """
-        Convert the exception to a dictionary.
-
-        Returns:
-            A dictionary representation of the error
-        """
-        response = {
-            "error": self.error_code or self.__class__.__name__,
-            "message": self.detail,
-        }
-
-        if self.extra_data:
-            response.update(self.extra_data)
-
-        return response
+    def __init__(self, message: str, error_code: str = None, details: Dict[str, Any] = None):
+        self.message = message
+        self.error_code = error_code or self.__class__.__name__
+        self.details = details or {}
+        super().__init__(message)
 
 
-class NotFoundError(AppException):
-    """Exception raised when a resource is not found."""
+class ValidationError(APIError):
+    """Validation error."""
 
-    def __init__(self, detail: str = "Resource not found", **kwargs) -> None:
-        super().__init__(
-            detail=detail,
-            status_code=status.HTTP_404_NOT_FOUND,
-            error_code="NOT_FOUND",
-            **kwargs,
-        )
+    def __init__(self, message: str, field: str = None, details: Dict[str, Any] = None):
+        super().__init__(message, 'VALIDATION_ERROR', details)
+        self.field = field
 
 
-class PermissionError(AppException):
-    """Exception raised when access is forbidden."""
+class AuthenticationError(APIError):
+    """Authentication error."""
 
-    def __init__(self, detail: str = "Permission denied", **kwargs) -> None:
-        super().__init__(
-            detail=detail,
-            status_code=status.HTTP_403_FORBIDDEN,
-            error_code="PERMISSION_DENIED",
-            **kwargs,
-        )
+    def __init__(self, message: str = "Authentication failed", details: Dict[str, Any] = None):
+        super().__init__(message, 'AUTHENTICATION_ERROR', details)
 
 
-class AuthenticationError(AppException):
-    """Exception raised when authentication fails."""
+class AuthorizationError(APIError):
+    """Authorization error."""
 
-    def __init__(self, detail: str = "Authentication failed", **kwargs) -> None:
-        super().__init__(
-            detail=detail,
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            error_code="AUTHENTICATION_FAILED",
-            **kwargs,
-        )
+    def __init__(self, message: str = "Permission denied", details: Dict[str, Any] = None):
+        super().__init__(message, 'AUTHORIZATION_ERROR', details)
 
 
-class ValidationError(AppException):
-    """Exception raised when validation fails."""
+class NotFoundError(APIError):
+    """Resource not found error."""
 
-    def __init__(
-        self,
-        detail: str = "Validation failed",
-        errors: Optional[List[str]] = None,
-        field: Optional[str] = None,
-        **kwargs,
-    ) -> None:
-        extra_data = {}
-        if errors:
-            extra_data["errors"] = errors
-        if field:
-            extra_data["field"] = field
-
-        super().__init__(
-            detail=detail,
-            status_code=status.HTTP_400_BAD_REQUEST,
-            error_code="VALIDATION_ERROR",
-            extra_data=extra_data,
-            **kwargs,
-        )
-
-
-class ConflictError(AppException):
-    """Exception raised when a conflict occurs."""
-
-    def __init__(self, detail: str = "Resource conflict", **kwargs) -> None:
-        super().__init__(
-            detail=detail,
-            status_code=status.HTTP_409_CONFLICT,
-            error_code="CONFLICT",
-            **kwargs,
-        )
-
-
-class RateLimitError(AppException):
-    """Exception raised when rate limit is exceeded."""
-
-    def __init__(
-        self,
-        detail: str = "Rate limit exceeded",
-        retry_after: Optional[int] = None,
-        **kwargs,
-    ) -> None:
-        extra_data = kwargs.pop("extra_data", {})
-        if retry_after:
-            extra_data["retry_after"] = retry_after
-
-        super().__init__(
-            detail=detail,
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            error_code="RATE_LIMIT_EXCEEDED",
-            extra_data=extra_data,
-            **kwargs,
-        )
+    def __init__(self, message: str = "Resource not found", details: Dict[str, Any] = None):
+        super().__init__(message, 'NOT_FOUND_ERROR', details)
 
 
 def custom_exception_handler(exc, context):
     """
-    Custom exception handler for DRF.
+    Custom exception handler for DRF views.
 
-    This handler converts our custom exceptions to consistent
-    API responses.
+    Args:
+        exc: Exception instance
+        context: Request context
+
+    Returns:
+        Response with error details
     """
-    from rest_framework.views import exception_handler
-    from rest_framework.response import Response
-
-    # Let DRF handle standard exceptions first
+    # Call DRF's default exception handler first
     response = exception_handler(exc, context)
 
-    # Handle our custom exceptions
-    if isinstance(exc, AppException):
-        return Response(exc.to_dict(), status=exc.status_code)
+    # If DRF couldn't handle the exception, create custom response
+    if response is None:
+        if isinstance(exc, Http404):
+            response = Response(
+                {
+                    'error': {
+                        'code': 'NOT_FOUND',
+                        'message': 'Resource not found',
+                        'details': {}
+                    }
+                },
+                status=status.HTTP_404_NOT_FOUND
+            )
+        elif isinstance(exc, DjangoValidationError):
+            response = Response(
+                {
+                    'error': {
+                        'code': 'VALIDATION_ERROR',
+                        'message': str(exc),
+                        'details': {}
+                    }
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        elif isinstance(exc, APIError):
+            status_code = get_status_code_for_error(exc)
+            response = Response(
+                {
+                    'error': {
+                        'code': exc.error_code,
+                        'message': exc.message,
+                        'details': exc.details
+                    }
+                },
+                status=status_code
+            )
+        else:
+            # Unknown exception - log and return generic error
+            logger.error(f"Unhandled exception: {exc}", exc_info=True)
+            response = Response(
+                {
+                    'error': {
+                        'code': 'INTERNAL_SERVER_ERROR',
+                        'message': 'An unexpected error occurred',
+                        'details': {}
+                    }
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
-    # Handle Django's Http404
-    if exc.__class__.__name__ == "Http404":
-        return Response(
-            NotFoundError().to_dict(),
-            status=status.HTTP_404_NOT_FOUND,
-        )
+    # Add correlation ID if available
+    request = context.get('request')
+    if request and hasattr(request, 'correlation_id'):
+        if not hasattr(response, 'data'):
+            response.data = {}
+        response.data['correlation_id'] = request.correlation_id
 
-    # Handle Django's PermissionDenied
-    if exc.__class__.__name__ == "PermissionDenied":
-        return Response(
-            PermissionError().to_dict(),
-            status=status.HTTP_403_FORBIDDEN,
-        )
+    # Add debug information in development
+    from django.conf import settings
+    if settings.DEBUG and isinstance(exc, Exception):
+        if not hasattr(response, 'data'):
+            response.data = {}
+        response.data['debug'] = {
+            'exception_type': exc.__class__.__name__,
+            'message': str(exc),
+            'traceback': traceback.format_exc()
+        }
 
-    # If there's already a response, return it
-    if response is not None:
-        return response
+    return response
 
-    # Fallback to generic error
+
+def lambda_exception_handler(exc, context):
+    """
+    Exception handler specifically for Lambda environment.
+
+    Args:
+        exc: Exception instance
+        context: Request context
+
+    Returns:
+        Response with error details for API Gateway
+    """
+    response = custom_exception_handler(exc, context)
+
+    # Add Lambda-specific headers
+    if hasattr(response, 'headers'):
+        response.headers.update({
+            'Content-Type': 'application/json',
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token',
+            'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS'
+        })
+
+    return response
+
+
+def get_status_code_for_error(error: APIError) -> int:
+    """Get appropriate HTTP status code for error type."""
+    status_mapping = {
+        ValidationError: status.HTTP_400_BAD_REQUEST,
+        AuthenticationError: status.HTTP_401_UNAUTHORIZED,
+        AuthorizationError: status.HTTP_403_FORBIDDEN,
+        NotFoundError: status.HTTP_404_NOT_FOUND,
+    }
+
+    return status_mapping.get(type(error), status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+def handler404(request, exception):
+    """Custom 404 handler."""
     return Response(
         {
-            "error": "INTERNAL_SERVER_ERROR",
-            "message": "An unexpected error occurred",
+            'error': {
+                'code': 'NOT_FOUND',
+                'message': 'The requested resource was not found',
+                'details': {
+                    'path': request.path,
+                    'method': request.method
+                }
+            }
         },
-        status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        status=status.HTTP_404_NOT_FOUND
+    )
+
+
+def handler500(request):
+    """Custom 500 handler."""
+    return Response(
+        {
+            'error': {
+                'code': 'INTERNAL_SERVER_ERROR',
+                'message': 'An internal server error occurred',
+                'details': {}
+            }
+        },
+        status=status.HTTP_500_INTERNAL_SERVER_ERROR
     )

@@ -1,423 +1,220 @@
-# ProjectGuide Python
+# AWS Full Stack Django REST API
 
-A comprehensive Python Django project following clean architecture principles, Domain-Driven Design (DDD), and modern best practices.
+A comprehensive Django REST API project demonstrating integration with AWS services including MongoDB Atlas, Lambda, API Gateway, ElastiCache (Redis), Secrets Manager, and SQS.
 
-## ✨ Features
+## Technology Stack
 
-- **Clean Architecture**: Clear separation of concerns with domain, application, infrastructure, and presentation layers
-- **Domain-Driven Design**: Rich domain model with entities, value objects, and domain services
-- **Django REST Framework**: Full-featured REST API with comprehensive validation
-- **Django ORM**: Type-safe database operations with PostgreSQL
-- **Authentication & Authorization**: JWT-based authentication with secure password hashing
-- **Background Tasks**: Celery for asynchronous processing
-- **Event-Driven Architecture**: Domain events with message publishing
-- **Comprehensive Testing**: Unit, integration, and end-to-end test support
-- **API Documentation**: OpenAPI 3.0 schema with Swagger UI
-- **Docker Support**: Containerized development and deployment
-- **Code Quality**: Black, isort, flake8, mypy for consistent code style
-- **Structured Logging**: Configurable logging with correlation IDs
+- **Backend**: Django 4.2+ with Django REST Framework
+- **Database**: MongoDB Atlas (Cloud-hosted MongoDB)
+- **Serverless**: AWS Lambda with AWS SAM
+- **API Gateway**: AWS API Gateway for HTTP routing
+- **Caching**: AWS ElastiCache (Redis)
+- **Secrets**: AWS Secrets Manager
+- **Messaging**: AWS SQS (Simple Queue Service)
+- **Deployment**: AWS SAM (Serverless Application Model)
 
-## 📁 Project Structure
+## Architecture Overview
 
 ```
-projectguide-python/
-├── apps/                    # Django applications
-│   ├── core/               # Core application with domain logic
-│   │   ├── domain/         # Domain layer
-│   │   │   ├── entities/     # Domain entities
-│   │   │   ├── value_objects/ # Value objects
-│   │   │   ├── services/     # Domain services
-│   │   │   ├── events/      # Domain events
-│   │   │   └── repositories/ # Repository interfaces
-│   │   ├── application/      # Application layer
-│   │   │   ├── use_cases/    # Use case implementations
-│   │   │   ├── services/    # Application services
-│   │   │   ├── dto/         # Data transfer objects
-│   │   │   ├── commands/    # Command objects
-│   │   │   └── handlers/    # Command/Query handlers
-│   │   ├── infrastructure/   # Infrastructure layer
-│   │   │   ├── persistence/  # Database implementations
-│   │   │   ├── external/     # External API clients
-│   │   │   ├── messaging/    # Event publishing
-│   │   │   └── config/      # Configuration
-│   │   └── presentation/   # Presentation layer
-│   │       ├── api/         # REST API views
-│   │       │   └── v1/       # API v1
-│   │       ├── admin/       # Django admin
-│   │       └── schemas/     # Pydantic schemas
-│   └── shared/              # Shared utilities
-├── config/                  # Django settings
-│   ├── settings/             # Environment-specific settings
-│   ├── urls.py              # Root URL configuration
-│   ├── wsgi.py              # WSGI application
-│   └── asgi.py              # ASGI application
-├── tests/                   # Test suite
-│   ├── unit/                # Unit tests
-│   ├── integration/         # Integration tests
-│   ├── e2e/                  # End-to-end tests
-│   └── factories/            # Test data factories
-├── scripts/                 # Management scripts
-├── docs/                    # Documentation
-├── requirements/             # Python dependencies
-├── docker-compose.yml       # Docker development environment
-├── Dockerfile              # Production container
-├── .env.example             # Environment variables template
-└── manage.py               # Django management script
+Client Request → API Gateway → Lambda Function → Django Application
+                                           ↓
+                                    MongoDB Atlas (Database)
+                                           ↓
+                                    ElastiCache Redis (Cache)
+                                           ↓
+                                    SQS (Background Tasks)
 ```
 
-## 🛠️ Technology Stack
+## Project Structure
 
-- **Web Framework**: Django 4.2+
-- **API Framework**: Django REST Framework 3.14+
-- **Database**: PostgreSQL 14+
-- **Cache**: Redis 7+
-- **Background Tasks**: Celery 5.3+
-- **Dependency Management**: Poetry (recommended) or pip-tools
-- **Code Quality**: Black, isort, flake8, mypy
-- **Testing**: pytest, pytest-django, factory-boy
-- **Documentation**: drf-spectacular (OpenAPI 3.0)
-- **Containerization**: Docker & Docker Compose
+```
+.
+├── README.md                    # Project overview
+├── DEPLOYMENT_GUIDE.md          # Complete deployment guide
+├── template.yaml               # AWS SAM infrastructure template
+├── lambda_handler.py           # Lambda entry point
+├── requirements.txt            # Python dependencies
+├── manage.py                   # Django management script
+├── config/                     # Django configuration
+│   ├── settings/               # Environment-specific settings
+│   ├── urls.py                # URL configuration
+│   ├── wsgi.py                # WSGI application
+│   └── asgi.py                # ASGI application
+├── apps/                       # Django applications
+│   ├── core/                   # Core functionality with AWS integrations
+│   ├── users/                  # User management
+│   └── shared/                 # Shared utilities
+└── scripts/                    # Deployment and testing scripts
+    └── deploy.sh              # Full deployment automation
+```
 
-## 📋 Prerequisites
+## Features Demonstrated
 
-- Python 3.11+ (recommended)
-- PostgreSQL 14+ (or Docker for local development)
-- Redis 7+ (or Docker for local development)
-- Poetry (recommended) or pip-tools
-- Docker (optional, for containerized deployment)
+### 1. MongoDB Atlas Integration
+- User management with MongoDB documents
+- Product catalog with MongoDB collections
+- Real-time data synchronization
 
-## 🚀 Getting Started
+### 2. AWS Lambda Serverless
+- Django application running in Lambda functions
+- Cold start optimization
+- Environment-specific configuration
 
-### 1. Clone and Setup
+### 3. API Gateway Routing
+- RESTful API endpoints
+- Request/response transformations
+- Authentication and authorization
+
+### 4. ElastiCache (Redis) Caching
+- Query result caching
+- Session storage
+- Rate limiting
+
+### 5. Secrets Manager
+- Secure database credentials
+- API key management
+- Environment-specific secrets
+
+### 6. SQS Message Queuing
+- Background job processing
+- Email notifications
+- Data synchronization tasks
+
+## Quick Start
+
+### Prerequisites
+
+1. AWS CLI installed and configured
+2. AWS SAM CLI installed
+3. Python 3.9+
+4. MongoDB Atlas account and cluster
+5. Redis instance in ElastiCache
+
+### Installation
 
 ```bash
+# Clone the repository
 git clone <repository-url>
-cd projectguide-python
-```
+cd aws-fullstack-django
 
-### 2. Environment Setup
-
-Option A: Using Poetry (Recommended)
-
-```bash
-# Install dependencies
-poetry install
-
-# Create .env file from template
-cp .env.example .env
-
-# Edit .env with your configuration
-```
-
-Option B: Using Virtual Environment
-
-```bash
 # Create virtual environment
-python3 -m venv venv
+python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 
 # Install dependencies
-pip install -r requirements/development.txt
+pip install -r requirements.txt
 ```
 
-### 3. Database Setup
-
-Start PostgreSQL and Redis services:
+### Local Development
 
 ```bash
-# Using Docker Compose (Recommended)
-docker-compose -f docker-compose.dev.yml up -d db redis
+# Set environment variables
+export DJANGO_SETTINGS_MODULE=config.settings.testing
+export MONGODB_URI="mongodb://localhost:27017/aws_fullstack"
+export REDIS_URL="redis://localhost:6379/0"
 
-# Or install locally
-# PostgreSQL
-brew services start postgresql@14
-# Redis
-brew services start redis
-```
+# Run local tests
+python scripts/test_local.py
 
-### 4. Run Database Migrations
-
-```bash
-python manage.py makemigrations
-python manage.py migrate
-```
-
-### 5. Create Superuser (Optional)
-
-```bash
-python manage.py createsuperuser
-```
-
-### 6. Run the Application
-
-```bash
+# Start local development server
 python manage.py runserver
 ```
 
-The server will start on `http://127.0.0.1:8000` by default.
-
-## 📚 API Documentation
-
-When running in development mode, API documentation is available at:
-- **Swagger UI**: `http://localhost:8000/api/docs/`
-- **ReDoc**: `http://localhost:8000/api/redoc/`
-- **OpenAPI Schema**: `http://localhost:8000/api/schema/`
-
-### API Endpoints
-
-#### Authentication
-- `POST /api/v1/users/` - Create a new user
-- `GET /api/v1/users/me/` - Get current user profile
-- `GET /api/v1/users/list/` - List users with pagination
-
-#### Example API Requests
-
-Create a new user:
-```bash
-curl -X POST http://localhost:8000/api/v1/users/ \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "user@example.com",
-    "name": "John Doe",
-    "password": "SecurePass123!"
-  }'
-```
-
-Get user profile (requires authentication):
-```bash
-curl -X GET http://localhost:8000/api/v1/users/me/ \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
-```
-
-## 🧪 Testing
-
-### Run All Tests
+### AWS Deployment
 
 ```bash
-# Using Poetry
-poetry run pytest
+# Package and deploy to AWS
+sam build
+sam deploy --guided
 
-# Using pip
-pytest
+# Or use the deployment script
+./scripts/deploy.sh
 ```
 
-### Run Specific Test Types
+## API Endpoints
 
-```bash
-# Unit tests
-pytest tests/unit/
+### Users
+- `POST /api/v1/auth/register/` - Create new user
+- `POST /api/v1/auth/login/` - User login
+- `POST /api/v1/auth/logout/` - User logout
+- `GET /api/v1/profile/` - Get user profile
+- `PUT /api/v1/profile/` - Update user profile
 
-# Integration tests
-pytest tests/integration/
-
-# With coverage
-pytest --cov=apps --cov-report=html
-```
-
-### Test Scripts
-
-```bash
-# Setup development environment
-./scripts/setup_dev.sh
-
-# Run tests with coverage
-./scripts/run_tests.sh coverage
-```
-
-## 💻 Development
-
-### Code Quality
-
-```bash
-# Format code
-poetry run black .
-
-# Sort imports
-poetry run isort .
-
-# Lint code
-poetry run flake8 .
-
-# Type checking
-poetry run mypy .
-```
-
-### Django Management
-
-```bash
-# Create migrations
-python manage.py makemigrations
-
-# Run migrations
-python manage.py migrate
-
-# Django shell
-python manage.py shell
-
-# Collect static files
-python manage.py collectstatic
-
-# Check Django system
-python manage.py check
-```
-
-### Celery Background Tasks
-
-```bash
-# Start Celery worker
-celery -A config worker -l info
-
-# Start Celery beat scheduler
-celery -A config beat -l info
-
-# Monitor with Flower
-celery -A config flower
-```
-
-## 🚢 Deployment
-
-### Development with Docker
-
-```bash
-# Start all services
-docker-compose -f docker-compose.dev.yml up
-
-# View logs
-docker-compose -f docker-compose.dev.yml logs -f web
-```
-
-### Production Deployment
-
-```bash
-# Build and start production services
-docker-compose up -d
-
-# Scale web service
-docker-compose up -d --scale web=3
-```
-
-### Production Configuration
-
-For production deployment:
-1. Set `DEBUG=False` in environment
-2. Use a secure `SECRET_KEY`
-3. Configure proper database connection
-4. Set up reverse proxy (nginx/caddy)
-5. Configure SSL/TLS
-6. Set up monitoring and logging
-
-## ⚙️ Configuration
-
-### Environment Variables
-
-See `.env.example` for all available configuration options.
-
-### Django Settings
-
-The application uses environment-specific settings:
-- `config/settings/development.py` - Development settings
-- `config/settings/production.py` - Production settings
-- `config/settings/testing.py` - Test settings
-
-## 🏗️ Architecture
-
-This project follows clean architecture principles:
-
-### 1. Domain Layer
-- **Pure business logic** with no external dependencies
-- **Entities**: User and other domain objects
-- **Value Objects**: Email, UserId, etc.
-- **Domain Services**: Business logic that doesn't belong to entities
-- **Domain Events**: Events for cross-component communication
-
-### 2. Application Layer
-- **Use Cases**: Business operations and workflows
-- **DTOs**: Data transfer objects for API communication
-- **Commands & Queries**: CQRS pattern implementation
-- **Services**: Application coordination
-
-### 3. Infrastructure Layer
-- **Persistence**: Django models and repository implementations
-- **External**: Third-party API clients
-- **Messaging**: Event publishing and background tasks
-- **Configuration**: Settings and environment management
-
-### 4. Presentation Layer
-- **API Views**: REST API endpoints
-- **Serializers**: Request/response validation
-- **Schemas**: Pydantic models for API documentation
-
-### Key Patterns
-
-- **Repository Pattern**: Abstract data access through interfaces
-- **Dependency Injection**: Use cases depend on abstractions
-- **Command Query Responsibility Segregation**: Separate read/write operations
-- **Domain Events**: Event-driven communication
-- **Error Handling**: Comprehensive error types with proper propagation
-
-## 📊 Monitoring & Observability
-
-### Health Checks
-
-The application provides health checks at:
-- `GET /api/health/` - Basic health status
-- Database connectivity check
-- Redis connectivity check
-
-### Logging
-
-Structured logging with:
-- JSON format in production
-- Correlation IDs for request tracing
-- Configurable log levels
-- Contextual information
+### Products
+- `GET /api/v1/products/` - List products (with caching)
+- `POST /api/v1/products/` - Create product
+- `GET /api/v1/products/{product_id}/` - Get product details
+- `PUT /api/v1/products/{product_id}/` - Update product
+- `DELETE /api/v1/products/{product_id}/` - Delete product
 
 ### Background Tasks
+- `POST /api/v1/tasks/` - Queue background task
 
-Monitor Celery with:
-- Flower UI at `http://localhost:5555/`
-- Structured logging for task execution
-- Error handling and retry mechanisms
+### System
+- `GET /health/` - Health check
+- `GET /api/v1/system/info/` - System information
+- `GET /api/v1/system/health/` - AWS services health
 
-## 🤝 Contributing
+## Environment Variables
+
+- `DJANGO_SETTINGS_MODULE` - Django settings module
+- `MONGODB_URI` - MongoDB Atlas connection string
+- `REDIS_URL` - ElastiCache Redis endpoint
+- `AWS_REGION` - AWS region
+- `SQS_QUEUE_URL` - SQS queue URL
+- `SECRET_NAME` - Secrets Manager secret name
+
+## Monitoring and Logs
+
+- CloudWatch Logs for Lambda functions
+- X-Ray tracing for performance monitoring
+- MongoDB Atlas monitoring for database performance
+- ElastiCache metrics for cache performance
+
+## Cost Optimization
+
+- Lambda functions auto-scale based on demand
+- Redis caching reduces database queries
+- SQS decouples components for better resource utilization
+- Serverless architecture eliminates idle server costs
+
+## Security Best Practices
+
+- Secrets Manager for credential management
+- IAM roles for least privilege access
+- API Gateway throttling and authentication
+- VPC endpoints for private connectivity
+- Encrypted data in transit and at rest
+
+## Troubleshooting
+
+### Common Issues
+
+1. **Lambda Cold Starts**: Use provisioned concurrency
+2. **Database Connection Limits**: Implement connection pooling
+3. **Cache Misses**: Monitor Redis performance and optimize TTL
+4. **SQS Message Processing**: Implement dead-letter queues
+
+### Monitoring Commands
+
+```bash
+# Check Lambda logs
+sam logs -n DjangoFunction --stack-name aws-fullstack-django --tail
+
+# Monitor CloudWatch metrics
+aws cloudwatch get-metric-statistics --namespace AWS/Lambda --metric-name Invocations
+
+# Check MongoDB Atlas metrics
+# Log into MongoDB Atlas dashboard
+```
+
+## Contributing
 
 1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Follow the architectural patterns defined in the documentation
-4. Add tests for new functionality
-5. Ensure code quality checks pass
-6. Update documentation
-7. Submit a Pull Request
+2. Create feature branch
+3. Make changes with tests
+4. Submit pull request
 
-### Code Style
+## License
 
-- Follow Python PEP 8 conventions
-- Use type hints consistently
-- Write comprehensive docstrings
-- Run code quality checks before committing
-
-### Development Workflow
-
-1. Create feature branch
-2. Implement following clean architecture
-3. Write tests
-4. Run quality checks
-5. Submit PR for review
-
-## 📄 License
-
-This project is licensed under the MIT License.
-
-## 🗺️ Roadmap
-
-- [ ] Add more domain entities and use cases
-- [ ] Implement WebSocket support
-- [ ] Add file upload/download functionality
-- [ ] Implement email notification system
-- [ ] Add rate limiting middleware
-- [ ] Implement comprehensive caching strategy
-- [ ] Add API versioning
-- [ ] Add performance monitoring
-- [ ] Create comprehensive API documentation
-
-Built with ❤️ using Python, Django, and clean architecture principles.
+MIT License
