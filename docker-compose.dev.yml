@@ -1,0 +1,111 @@
+version: "3.8"
+
+services:
+  # Development database service
+  db:
+    image: postgres:15-alpine
+    container_name: projectguide_db_dev
+    environment:
+      POSTGRES_DB: projectguide_python
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Development Redis service
+  redis:
+    image: redis:7-alpine
+    container_name: projectguide_redis_dev
+    volumes:
+      - redis_dev_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Development web service
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: projectguide_web_dev
+    environment:
+      - DEBUG=True
+      - SECRET_KEY=dev-secret-key-for-development-only
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/projectguide_python
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+      - CORS_ORIGINS=http://localhost:3000,http://localhost:8080,http://127.0.0.1:8000
+      - LOG_LEVEL=DEBUG
+    volumes:
+      - .:/app
+      - media_volume:/app/media
+      - static_volume:/app/staticfiles
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: python manage.py runserver 0.0.0.0:8000
+
+  # Development Celery worker
+  celery-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: projectguide_celery_worker_dev
+    command: celery -A config worker -l info
+    environment:
+      - DEBUG=True
+      - SECRET_KEY=dev-secret-key-for-development-only
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/projectguide_python
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+      - LOG_LEVEL=DEBUG
+    volumes:
+      - .:/app
+    depends_on:
+      - db
+      - redis
+      - web
+
+  # Development Flower
+  flower:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: projectguide_flower_dev
+    command: celery -A config flower --port=5555
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+    ports:
+      - "5555:5555"
+    depends_on:
+      - redis
+      - celery-worker
+
+volumes:
+  postgres_dev_data:
+  redis_dev_data:
+  media_volume:
+  static_volume:
+
+networks:
+  default:
+    driver: bridge
