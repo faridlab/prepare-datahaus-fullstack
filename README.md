@@ -48,6 +48,44 @@ Client Request → API Gateway → Lambda Function → Django Application
     └── deploy.sh              # Full deployment automation
 ```
 
+## 📚 Learning Resources
+
+### 🎯 **Complete Tutorial Series**
+Want to master AWS technologies? We have comprehensive tutorials that take you from beginner to advanced level:
+
+| Tutorial | Technology | What You'll Learn |
+|---------|-----------|-------------------|
+| [📖 MongoDB Atlas Tutorial](./TUTORIALS/01_MONGODB_ATLAS_TUTORIAL.md) | Database | The magic filing cabinet for your data |
+| [⚡ AWS Lambda Tutorial](./TUTORIALS/02_AWS_LAMBDA_TUTORIAL.md) | Serverless | The magic chef who appears out of thin air |
+| [🚪 API Gateway Tutorial](./TUTORIALS/03_API_GATEWAY_TUTORIAL.md) | API | The smart receptionist for your application |
+| [⚡ Redis/ElastiCache Tutorial](./TUTORIALS/04_REDIS_ELASTICACHE_TUTORIAL.md) | Caching | The super-fast mini-fridge for your data |
+
+**Start Here:** [📚 Tutorial Guide](./TUTORIALS/README.md) → [🧒 Beginner Friendly Tech Guide](./TECHNOLOGY_GUIDE.md) → [🏠 Local Setup Guide](./LOCAL_SETUP_GUIDE.md)**
+
+### 🎯 **Recommended Learning Path**
+
+**For Complete Beginners (1-2 weeks):**
+1. 📖 [Technology Guide](./TECHNOLOGY_GUIDE.md) - Understand how everything works
+2. 🏠 [Local Setup Guide](./LOCAL_SETUP_GUIDE.md) - Get it running locally
+3. 📖 [Mongo Atlas Tutorial](./TUTORIALS/01_MONGODB_ATLAS_TUTORIAL.md) - Learn databases
+
+**For Intermediate (2-4 weeks):**
+4. ⚡ [Lambda Tutorial](./TUTORIALS/02_AWS_LAMBDA_TUTORIAL.md) - Serverless computing
+5. 🚪 [API Gateway Tutorial](./TUTORIALS/03_API_GATEWAY_TUTORIAL.md) - API management
+6. ⚡ [Redis Tutorial](./TUTORIALS/04_REDIS_ELASTICACHE_TUTORIAL.md) - Performance optimization
+
+**For Advanced (4-6 weeks):**
+7. 🚀 [Deployment Guide](./DEPLOYMENT_GUIDE.md) - Deploy to AWS
+8. 🔧 Experiment with the code examples
+9. 🎯 Build your own features
+
+### 📖 **Tutorial Features**
+- 🧒 **Simple analogies** for complex concepts
+- 🔬 **Technical deep dives** with code examples
+- 🛠️ **Step-by-step setup** instructions
+- 🌟 **Real-world examples** you can try
+- 📋 **Best practices** and tips
+
 ## Features Demonstrated
 
 ### 1. MongoDB Atlas Integration
