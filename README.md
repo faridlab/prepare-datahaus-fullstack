@@ -1,75 +1,89 @@
-# Rustyapp
+# ProjectGuide Python
 
-A high-performance Rust web service built with clean architecture principles, Domain-Driven Design (DDD), and modern best practices.
+A comprehensive Python Django project following clean architecture principles, Domain-Driven Design (DDD), and modern best practices.
 
 ## ✨ Features
 
 - **Clean Architecture**: Clear separation of concerns with domain, application, infrastructure, and presentation layers
-- **Domain-Driven Design**: Rich domain model with entities, value objects, aggregates, and domain services
-- **Type-Safe Database Operations**: Compile-time checked queries using SQLx
-- **Authentication & Authorization**: JWT-based authentication with secure password hashing (Argon2)
-- **RESTful API**: HTTP endpoints with comprehensive validation and error handling
-- **gRPC Support**: High-performance RPC communication (foundation ready)
-- **Event-Driven Architecture**: Domain events and message bus for loose coupling
-- **Comprehensive Logging**: Structured logging with tracing support
-- **Configuration Management**: Type-safe configuration with environment variable support
-- **Health Checks**: Kubernetes-ready health and readiness probes
-- **CORS Support**: Configurable Cross-Origin Resource Sharing
-- **Rate Limiting**: Request rate limiting capabilities
-- **Testing**: Comprehensive unit and integration test support
+- **Domain-Driven Design**: Rich domain model with entities, value objects, and domain services
+- **Django REST Framework**: Full-featured REST API with comprehensive validation
+- **Django ORM**: Type-safe database operations with PostgreSQL
+- **Authentication & Authorization**: JWT-based authentication with secure password hashing
+- **Background Tasks**: Celery for asynchronous processing
+- **Event-Driven Architecture**: Domain events with message publishing
+- **Comprehensive Testing**: Unit, integration, and end-to-end test support
+- **API Documentation**: OpenAPI 3.0 schema with Swagger UI
+- **Docker Support**: Containerized development and deployment
+- **Code Quality**: Black, isort, flake8, mypy for consistent code style
+- **Structured Logging**: Configurable logging with correlation IDs
 
 ## 📁 Project Structure
 
 ```
-src/
-├── domain/               # Core business logic (no external dependencies)
-│   ├── entities/         # Domain entities (User, Session)
-│   ├── value_objects/    # Value objects (Email, UserId, PasswordHash)
-│   ├── aggregates/       # Aggregate roots (UserAggregate)
-│   ├── services/         # Domain services
-│   ├── events/           # Domain events
-│   └── repositories/     # Repository interfaces (traits)
-├── application/          # Application use cases and coordination
-│   ├── use_cases/        # Use case implementations
-│   ├── dto/              # Data transfer objects
-│   ├── commands/         # Command objects
-│   ├── queries/          # Query objects
-│   └── handlers/         # Command/Query handlers
-├── infrastructure/       # External concerns and implementations
-│   ├── persistence/      # Database implementations (PostgreSQL)
-│   ├── external/         # External API clients (Email, Notifications)
-│   ├── messaging/        # Event bus and message broker
-│   └── config/           # Configuration management
-├── presentation/         # HTTP controllers and gRPC services
-│   ├── http/             # HTTP API layer
-│   │   ├── handlers/     # Request handlers
-│   │   ├── middleware/   # HTTP middleware
-│   │   └── routes/       # Route definitions
-│   ├── grpc/             # gRPC service implementations
-│   └── models/           # Request/response models
-└── shared/               # Shared utilities and types
-    ├── error.rs          # Application error types
-    ├── validation.rs     # Validation utilities
-    └── utils.rs          # General utilities
+projectguide-python/
+├── apps/                    # Django applications
+│   ├── core/               # Core application with domain logic
+│   │   ├── domain/         # Domain layer
+│   │   │   ├── entities/     # Domain entities
+│   │   │   ├── value_objects/ # Value objects
+│   │   │   ├── services/     # Domain services
+│   │   │   ├── events/      # Domain events
+│   │   │   └── repositories/ # Repository interfaces
+│   │   ├── application/      # Application layer
+│   │   │   ├── use_cases/    # Use case implementations
+│   │   │   ├── services/    # Application services
+│   │   │   ├── dto/         # Data transfer objects
+│   │   │   ├── commands/    # Command objects
+│   │   │   └── handlers/    # Command/Query handlers
+│   │   ├── infrastructure/   # Infrastructure layer
+│   │   │   ├── persistence/  # Database implementations
+│   │   │   ├── external/     # External API clients
+│   │   │   ├── messaging/    # Event publishing
+│   │   │   └── config/      # Configuration
+│   │   └── presentation/   # Presentation layer
+│   │       ├── api/         # REST API views
+│   │       │   └── v1/       # API v1
+│   │       ├── admin/       # Django admin
+│   │       └── schemas/     # Pydantic schemas
+│   └── shared/              # Shared utilities
+├── config/                  # Django settings
+│   ├── settings/             # Environment-specific settings
+│   ├── urls.py              # Root URL configuration
+│   ├── wsgi.py              # WSGI application
+│   └── asgi.py              # ASGI application
+├── tests/                   # Test suite
+│   ├── unit/                # Unit tests
+│   ├── integration/         # Integration tests
+│   ├── e2e/                  # End-to-end tests
+│   └── factories/            # Test data factories
+├── scripts/                 # Management scripts
+├── docs/                    # Documentation
+├── requirements/             # Python dependencies
+├── docker-compose.yml       # Docker development environment
+├── Dockerfile              # Production container
+├── .env.example             # Environment variables template
+└── manage.py               # Django management script
 ```
 
 ## 🛠️ Technology Stack
 
-- **Web Framework**: Actix Web 4.9
-- **Database**: PostgreSQL with SQLx 0.8
-- **Authentication**: JWT with Argon2 password hashing
-- **Serialization**: Serde 1.0
-- **Async Runtime**: Tokio 1.41
-- **Logging**: Tracing with structured output
-- **Validation**: Validator crate with custom validation rules
-- **Error Handling**: Thiserror and Anyhow
-- **gRPC**: Tonic 0.12 (foundation ready)
-- **Testing**: Mockall for mocking in tests
+- **Web Framework**: Django 4.2+
+- **API Framework**: Django REST Framework 3.14+
+- **Database**: PostgreSQL 14+
+- **Cache**: Redis 7+
+- **Background Tasks**: Celery 5.3+
+- **Dependency Management**: Poetry (recommended) or pip-tools
+- **Code Quality**: Black, isort, flake8, mypy
+- **Testing**: pytest, pytest-django, factory-boy
+- **Documentation**: drf-spectacular (OpenAPI 3.0)
+- **Containerization**: Docker & Docker Compose
 
 ## 📋 Prerequisites
 
-- Rust 1.70+ (edition 2021)
-- PostgreSQL 12+
+- Python 3.11+ (recommended)
+- PostgreSQL 14+ (or Docker for local development)
+- Redis 7+ (or Docker for local development)
+- Poetry (recommended) or pip-tools
 - Docker (optional, for containerized deployment)
 
 ## 🚀 Getting Started
@@ -78,161 +92,219 @@ src/
 
 ```bash
 git clone <repository-url>
-cd rustyapp
+cd projectguide-python
 ```
 
-### 2. Configuration
+### 2. Environment Setup
 
-Copy the example environment file and configure it:
+Option A: Using Poetry (Recommended)
 
 ```bash
+# Install dependencies
+poetry install
+
+# Create .env file from template
 cp .env.example .env
+
+# Edit .env with your configuration
 ```
 
-Edit `.env` with your specific configuration, especially:
-- Database connection URL
-- JWT secret (make it secure!)
-- Email configuration (if using email features)
+Option B: Using Virtual Environment
+
+```bash
+# Create virtual environment
+python3 -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements/development.txt
+```
 
 ### 3. Database Setup
 
-Create a PostgreSQL database:
-
-```sql
-CREATE DATABASE rustyapp;
-```
-
-The application will automatically create the necessary tables on startup.
-
-### 4. Install Dependencies
+Start PostgreSQL and Redis services:
 
 ```bash
-cargo build
+# Using Docker Compose (Recommended)
+docker-compose -f docker-compose.dev.yml up -d db redis
+
+# Or install locally
+# PostgreSQL
+brew services start postgresql@14
+# Redis
+brew services start redis
 ```
 
-### 5. Run the Application
+### 4. Run Database Migrations
 
 ```bash
-cargo run
+python manage.py makemigrations
+python manage.py migrate
 ```
 
-The server will start on `http://127.0.0.1:8080` by default.
+### 5. Create Superuser (Optional)
+
+```bash
+python manage.py createsuperuser
+```
+
+### 6. Run the Application
+
+```bash
+python manage.py runserver
+```
+
+The server will start on `http://127.0.0.1:8000` by default.
 
 ## 📚 API Documentation
 
-### Health Checks
+When running in development mode, API documentation is available at:
+- **Swagger UI**: `http://localhost:8000/api/docs/`
+- **ReDoc**: `http://localhost:8000/api/redoc/`
+- **OpenAPI Schema**: `http://localhost:8000/api/schema/`
 
-- `GET /api/health` - Basic health check
-- `GET /api/health/detailed` - Detailed health status
-- `GET /api/ready` - Readiness probe
-- `GET /api/live` - Liveness probe
+### API Endpoints
 
-### Authentication
+#### Authentication
+- `POST /api/v1/users/` - Create a new user
+- `GET /api/v1/users/me/` - Get current user profile
+- `GET /api/v1/users/list/` - List users with pagination
 
-- `POST /api/auth/login` - Authenticate user
-- `POST /api/sessions` - Create session
-- `GET /api/sessions/{id}/validate` - Validate session
-- `DELETE /api/sessions/{id}` - Invalidate session
+#### Example API Requests
 
-### User Management
+Create a new user:
+```bash
+curl -X POST http://localhost:8000/api/v1/users/ \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "user@example.com",
+    "name": "John Doe",
+    "password": "SecurePass123!"
+  }'
+```
 
-- `POST /api/users` - Create user
-- `GET /api/users/{id}` - Get user by ID
-- `PUT /api/users/{id}/profile` - Update user profile
-- `GET /api/users` - List users (with pagination)
-
-### API Documentation (Swagger)
-
-When running in development mode, Swagger UI is available at:
-- `http://localhost:8080/swagger-ui/`
-- OpenAPI spec at `http://localhost:8080/docs`
+Get user profile (requires authentication):
+```bash
+curl -X GET http://localhost:8000/api/v1/users/me/ \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
 
 ## 🧪 Testing
 
 ### Run All Tests
 
 ```bash
-cargo test
+# Using Poetry
+poetry run pytest
+
+# Using pip
+pytest
 ```
 
-### Run Tests with Output
+### Run Specific Test Types
 
 ```bash
-cargo test -- --nocapture
+# Unit tests
+pytest tests/unit/
+
+# Integration tests
+pytest tests/integration/
+
+# With coverage
+pytest --cov=apps --cov-report=html
 ```
 
-### Run Specific Tests
+### Test Scripts
 
 ```bash
-cargo test domain::entities::user::tests
-```
+# Setup development environment
+./scripts/setup_dev.sh
 
-### Run Integration Tests
-
-```bash
-cargo test --test integration
+# Run tests with coverage
+./scripts/run_tests.sh coverage
 ```
 
 ## 💻 Development
 
-### Code Formatting
+### Code Quality
 
 ```bash
-cargo fmt
+# Format code
+poetry run black .
+
+# Sort imports
+poetry run isort .
+
+# Lint code
+poetry run flake8 .
+
+# Type checking
+poetry run mypy .
 ```
 
-### Linting
+### Django Management
 
 ```bash
-cargo clippy
-```
-
-### Database Migrations
-
-```bash
-# Check migration status
-sqlx migrate info
+# Create migrations
+python manage.py makemigrations
 
 # Run migrations
-sqlx migrate run
+python manage.py migrate
 
-# Create new migration
-sqlx migrate add <migration_name>
+# Django shell
+python manage.py shell
+
+# Collect static files
+python manage.py collectstatic
+
+# Check Django system
+python manage.py check
 ```
 
-### Environment-Specific Configuration
+### Celery Background Tasks
 
-- **Development**: Uses `config/development.toml` (if exists)
-- **Production**: Uses `config/production.toml` (if exists)
-- **Local**: Uses `config/local.toml` for local overrides
+```bash
+# Start Celery worker
+celery -A config worker -l info
+
+# Start Celery beat scheduler
+celery -A config beat -l info
+
+# Monitor with Flower
+celery -A config flower
+```
 
 ## 🚢 Deployment
 
-### Docker
-
-Build and run with Docker:
+### Development with Docker
 
 ```bash
-# Build image
-docker build -t rustyapp .
+# Start all services
+docker-compose -f docker-compose.dev.yml up
 
-# Run container
-docker run -p 8080:8080 --env-file .env rustyapp
-```
-
-### Docker Compose
-
-```bash
-docker-compose up -d
+# View logs
+docker-compose -f docker-compose.dev.yml logs -f web
 ```
 
 ### Production Deployment
 
-1. Set `APP_ENV=production` in environment
-2. Use a secure JWT secret
+```bash
+# Build and start production services
+docker-compose up -d
+
+# Scale web service
+docker-compose up -d --scale web=3
+```
+
+### Production Configuration
+
+For production deployment:
+1. Set `DEBUG=False` in environment
+2. Use a secure `SECRET_KEY`
 3. Configure proper database connection
 4. Set up reverse proxy (nginx/caddy)
-5. Configure monitoring and logging
+5. Configure SSL/TLS
+6. Set up monitoring and logging
 
 ## ⚙️ Configuration
 
@@ -240,102 +312,112 @@ docker-compose up -d
 
 See `.env.example` for all available configuration options.
 
-### Configuration Files
+### Django Settings
 
-Create configuration files in the `config/` directory:
-
-- `development.toml` - Development-specific settings
-- `production.toml` - Production-specific settings
-- `local.toml` - Local overrides (not committed to version control)
-
-### Database Configuration
-
-The application uses PostgreSQL with connection pooling. Key settings:
-
-```toml
-[database]
-url = "postgres://localhost/rustyapp"
-max_connections = 10
-min_connections = 1
-connect_timeout_seconds = 30
-```
+The application uses environment-specific settings:
+- `config/settings/development.py` - Development settings
+- `config/settings/production.py` - Production settings
+- `config/settings/testing.py` - Test settings
 
 ## 🏗️ Architecture
 
 This project follows clean architecture principles:
 
-1. **Domain Layer**: Pure business logic, no external dependencies
-2. **Application Layer**: Use cases and application coordination
-3. **Infrastructure Layer**: External concerns (database, APIs, messaging)
-4. **Presentation Layer**: HTTP/gRPC APIs and request/response handling
+### 1. Domain Layer
+- **Pure business logic** with no external dependencies
+- **Entities**: User and other domain objects
+- **Value Objects**: Email, UserId, etc.
+- **Domain Services**: Business logic that doesn't belong to entities
+- **Domain Events**: Events for cross-component communication
+
+### 2. Application Layer
+- **Use Cases**: Business operations and workflows
+- **DTOs**: Data transfer objects for API communication
+- **Commands & Queries**: CQRS pattern implementation
+- **Services**: Application coordination
+
+### 3. Infrastructure Layer
+- **Persistence**: Django models and repository implementations
+- **External**: Third-party API clients
+- **Messaging**: Event publishing and background tasks
+- **Configuration**: Settings and environment management
+
+### 4. Presentation Layer
+- **API Views**: REST API endpoints
+- **Serializers**: Request/response validation
+- **Schemas**: Pydantic models for API documentation
 
 ### Key Patterns
 
-- **Repository Pattern**: Abstract data access through traits
-- **CQRS**: Separate command and query operations
-- **Domain Events**: Event-driven communication between components
-- **Dependency Injection**: Use cases depend on abstractions, not concretions
+- **Repository Pattern**: Abstract data access through interfaces
+- **Dependency Injection**: Use cases depend on abstractions
+- **Command Query Responsibility Segregation**: Separate read/write operations
+- **Domain Events**: Event-driven communication
 - **Error Handling**: Comprehensive error types with proper propagation
 
 ## 📊 Monitoring & Observability
 
 ### Health Checks
 
-The application provides comprehensive health checks:
-- Database connectivity
-- Memory usage
-- System uptime
+The application provides health checks at:
+- `GET /api/health/` - Basic health status
+- Database connectivity check
+- Redis connectivity check
 
 ### Logging
 
-Structured logging with correlation IDs:
+Structured logging with:
 - JSON format in production
-- Pretty format in development
+- Correlation IDs for request tracing
 - Configurable log levels
+- Contextual information
 
-### Metrics
+### Background Tasks
 
-Foundation for metrics collection is ready (placeholder implementation).
+Monitor Celery with:
+- Flower UI at `http://localhost:5555/`
+- Structured logging for task execution
+- Error handling and retry mechanisms
 
 ## 🤝 Contributing
 
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+3. Follow the architectural patterns defined in the documentation
+4. Add tests for new functionality
+5. Ensure code quality checks pass
+6. Update documentation
+7. Submit a Pull Request
 
 ### Code Style
 
-- Follow Rust idioms and conventions
-- Use `cargo fmt` for formatting
-- Use `cargo clippy` for linting
-- Write tests for new functionality
-- Update documentation
+- Follow Python PEP 8 conventions
+- Use type hints consistently
+- Write comprehensive docstrings
+- Run code quality checks before committing
+
+### Development Workflow
+
+1. Create feature branch
+2. Implement following clean architecture
+3. Write tests
+4. Run quality checks
+5. Submit PR for review
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 💬 Support
-
-If you have any questions or issues, please:
-
-1. Check the [documentation](docs/)
-2. Search existing [issues](../../issues)
-3. Create a new issue with detailed information
+This project is licensed under the MIT License.
 
 ## 🗺️ Roadmap
 
-- [ ] Complete gRPC service implementations
+- [ ] Add more domain entities and use cases
+- [ ] Implement WebSocket support
+- [ ] Add file upload/download functionality
+- [ ] Implement email notification system
 - [ ] Add rate limiting middleware
-- [ ] Implement metrics collection
-- [ ] Add distributed tracing
-- [ ] Create database migration system
-- [ ] Add email notification system
-- [ ] Implement caching layer
+- [ ] Implement comprehensive caching strategy
 - [ ] Add API versioning
-- [ ] Create comprehensive integration tests
-- [ ] Add performance benchmarks
+- [ ] Add performance monitoring
+- [ ] Create comprehensive API documentation
 
-Built with ❤️ using Rust and clean architecture principles.
+Built with ❤️ using Python, Django, and clean architecture principles.
