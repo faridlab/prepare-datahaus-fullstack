@@ -1,6 +1,6 @@
-# Project Guidelines for AI Agents (Cursor, Claude, etc.) for Rust Project
+# Project Guidelines for AI Agents (Cursor, Claude, etc.) for Python Project
 
-This document contains specific instructions for Claude Code on how to develop this Rust project following established architectural patterns and best practices.
+This document contains specific instructions for Claude Code on how to develop this Python project following established architectural patterns and best practices.
 
 ## Core Architectural Principles
 
@@ -12,6 +12,7 @@ This document contains specific instructions for Claude Code on how to develop t
   - Presentation Layer: Controllers, UI components, API endpoints
 - **Follow the dependency rule**: Dependencies must point inward toward the domain
 - **Ensure layer independence**: Layers should be independent of frameworks, databases, and external agencies
+- **Use dependency injection** with Python's typing and abc modules
 
 ### 2. Domain-Driven Design (DDD) Patterns
 - **Define bounded contexts** clearly for each domain
@@ -24,21 +25,21 @@ This document contains specific instructions for Claude Code on how to develop t
 - **Use ubiquitous language** consistently throughout code
 
 ### 3. SOLID Principles Compliance
-- **S - Single Responsibility**: Each struct/function should have one reason to change
+- **S - Single Responsibility**: Each class/function should have one reason to change
 - **O - Open/Closed**: Open for extension, closed for modification
 - **L - Liskov Substitution**: Derived types must be substitutable for base types
-- **I - Interface Segregation**: Clients shouldn't depend on traits they don't use
-- **D - Dependency Inversion**: Depend on abstractions (traits), not concretions
+- **I - Interface Segregation**: Clients shouldn't depend on interfaces they don't use
+- **D - Dependency Inversion**: Depend on abstractions (ABCs), not concretions
 
 ### 4. Hexagonal Architecture (Ports & Adapters)
-- **Define ports** as traits for external interactions
+- **Define ports** as abstract base classes (ABCs) for external interactions
 - **Implement adapters** for specific technologies that implement ports
-- **Create primary adapters** for incoming requests (controllers, CLI)
+- **Create primary adapters** for incoming requests (views, CLI)
 - **Build secondary adapters** for outgoing requests (databases, external APIs)
 - **Maintain application core** with business logic and port definitions
 
 ### 5. CQRS (Command Query Responsibility Segregation)
-- **Commands**: Modify state, return Result<(), E> or minimal response
+- **Commands**: Modify state, return None or minimal response
 - **Queries**: Read data, return DTOs, no side effects
 - **Command Handlers**: Process commands and update aggregates
 - **Query Handlers**: Retrieve and project data for read operations
@@ -50,66 +51,72 @@ This document contains specific instructions for Claude Code on how to develop t
 This project uses the following technology stack:
 
 #### 6.1 Web Framework & Server
-- **Actix Web 4.9** - Primary web framework for HTTP REST APIs
-- **Actix RT 2.10** - Async runtime for actix
+- **Django 4.2+** - Primary web framework for HTTP REST APIs
+- **Django REST Framework 3.14+** - For building REST APIs with clean architecture
+- **Django Ninja** - Modern, fast web framework for Django APIs
 - **Use middleware** for cross-cutting concerns (logging, CORS, authentication)
-- **Implement proper error handling** with actix's error types
-- **Use extractors** for request validation and data binding
+- **Implement proper error handling** with Django's exception handling
+- **Use serializers** for request validation and data binding
 
-#### 6.2 gRPC Support
-- **Tonic 0.12** - gRPC framework for high-performance RPC communication
-- **Tonic Reflection 0.12** - Enable gRPC server reflection for development
-- **Prost 0.13** - Protocol buffer implementation for Rust
-- **Prost Types 0.13** - Well-known protobuf types
-- **Generate protobuf code** using `tonic-build` in build.rs
+#### 6.2 Database & Persistence
+- **Django ORM 4.2+** - Built-in ORM with powerful query capabilities
+- **PostgreSQL 14+** - Primary database with full feature support
+- **psycopg2-binary** - PostgreSQL adapter for Python
+- **django-environ** - Environment-based configuration management
+- **Alembic/Flask-Migrate** - Database migrations (if using Flask) or Django migrations
+- **Transactions** - Proper transaction management with Django's transaction.atomic()
+- **Connection pooling** - Using pgbouncer or Django's built-in connection pooling
 
-#### 6.3 Database & Persistence
-- **SQLx 0.8** - Async SQL toolkit with compile-time checked queries
-- **PostgreSQL** - Primary database with full feature support
-- **Bigdecimal 0.4** - Precise decimal arithmetic for financial calculations
-- **Connection pooling** - Use SQLx's built-in connection pooling
-- **Migrations** - Use SQLx migrate or separate migration tool
-- **Transactions** - Proper transaction management for data consistency
+#### 6.3 Async & Background Tasks
+- **Celery 5.3+** - Distributed task queue for background processing
+- **Redis 7+** - Message broker and caching
+- **asyncio** - For async operations where needed
+- **Channels** - For WebSocket support (if needed)
+- **Handle concurrency safely** with proper locking mechanisms
 
-#### 6.4 Async Runtime & Concurrency
-- **Tokio 1.41** - Primary async runtime with full features
-- **Use async/await** consistently throughout the codebase
-- **Handle concurrency safely** with tokio's synchronization primitives
-- **Implement proper shutdown** handling for graceful service termination
+#### 6.4 Serialization & Data Transfer
+- **Pydantic 2.0+** - Data validation and serialization
+- **Django REST Framework Serializers** - For API serialization
+- **Marshmallow** - Alternative serialization library
+- **Handle validation** at the model and serializer level
 
-#### 6.5 Serialization & Data Transfer
-- **Serde 1.0** - Serialization/deserialization framework
-- **Serde JSON 1.0** - JSON format support
-- **Use derive macros** for automatic serialization on DTOs
-- **Handle validation** at the serialization layer where appropriate
-
-#### 6.6 Error Handling Strategy
-- **Thiserror 1.0** - For domain-specific error types
-- **Anyhow 1.0** - For application-level error handling
-- **Create custom error types** using thiserror for domain errors
-- **Use anyhow** for error propagation in application layer
+#### 6.5 Error Handling Strategy
+- **Custom exception classes** using Python's Exception hierarchy
+- **Structured logging** with proper error context
+- **Create custom error types** for domain errors
+- **Use proper exception chaining** with `raise ... from`
 - **Implement proper error conversion** between layers
 
-#### 6.7 Logging & Observability
-- **Tracing 0.1** - Structured logging framework
-- **Tracing Subscriber 0.3** - Logging subscriber with multiple outputs
+#### 6.6 Logging & Observability
+- **Python logging module** with structured JSON formatting
+- **structlog** - Structured logging for Python
+- **Sentry** - Error tracking and performance monitoring
 - **JSON logging** - For production environments
-- **Environment-based filtering** - Use `RUST_LOG` environment variable
+- **Environment-based filtering** - Use `LOG_LEVEL` environment variable
 - **Include correlation IDs** for request tracing
 
-#### 6.8 Data Types & Utilities
-- **UUID 1.11** - Universally unique identifiers with v4 and serde support
-- **Chrono 0.4** - Date/time handling with serde support
-- **Validator 0.18** - Input validation with derive macros
-- **Regex 1.10** - Regular expression support
-- **Rand 0.8** - Random number generation
+#### 6.7 Data Types & Utilities
+- **uuid module** - Universally unique identifiers
+- **datetime module** - Date/time handling
+- **decimal module** - Precise decimal arithmetic for financial calculations
+- **pydantic validators** - Input validation
+- **re module** - Regular expression support
+- **secrets module** - Cryptographically secure random number generation
 
-#### 6.9 Authentication & Security
-- **JSON Web Token 9.3** - JWT implementation for authentication
-- **Argon2 0.5** - Modern password hashing algorithm
-- **Use secure defaults** for password hashing (appropriate memory cost, time cost, parallelism)
-- **Implement JWT middleware** for route protection
-- **Store passwords securely** - never store plain text passwords
+#### 6.8 Authentication & Security
+- **Django's built-in authentication** - User authentication and authorization
+- **djangorestframework-simplejwt** - JWT implementation for APIs
+- **bcrypt/argon2-cffi** - Modern password hashing algorithms
+- **django-cors-headers** - CORS configuration
+- **django-ratelimit** - Rate limiting for API endpoints
+- **Store passwords securely** - Django's built-in password hashing
+- **Use security middleware** for various security protections
+
+#### 6.9 API Documentation
+- **drf-spectacular** - OpenAPI 3.0 schema generation
+- **Django REST Framework browsable API** - Interactive API documentation
+- **Swagger UI** - API documentation interface
+- **ReDoc** - Alternative API documentation
 
 ### 7. Project Structure & Architecture
 
@@ -392,48 +399,86 @@ impl AppConfig {
 
 ### 9. Development Workflow & Tooling
 
-#### 9.1 Build System & Dependencies
-- **Use Cargo** for dependency management and building
-- **Feature flags** for optional dependencies (e.g., `postgres`, `mysql`)
-- **Development dependencies** in `[dev-dependencies]` section
-- **Build dependencies** like `tonic-build` for code generation
+#### 9.1 Package Management & Dependencies
+- **Poetry** (recommended) or **pip-tools** for dependency management
+- **pyproject.toml** for project configuration and dependencies
+- **requirements.txt** files for different environments (base, dev, prod)
+- **Virtual environments** with `python -m venv` or conda
+- **Development dependencies** in `[tool.poetry.group.dev]` section
 
-#### 9.2 Code Generation
-- **tonic-build** for generating gRPC code from .proto files
-- **build.rs** script for custom build logic
-- **prost-build** for protobuf compilation if needed
+#### 9.2 Code Quality Tools
+- **Black** for code formatting
+- **isort** for import sorting
+- **flake8** for linting
+- **mypy** for static type checking
+- **pre-commit** hooks for automated checks
+- **pytest** for testing framework
 
 #### 9.3 Testing Strategy
-- **Unit tests** in `#[cfg(test)]` modules within each file
-- **Integration tests** in `tests/` directory
-- **Mockall** for creating mocks in tests
-- **Test database** separate from production database
+- **Unit tests** in `tests/unit/` directory or `tests/` subdirectories
+- **Integration tests** in `tests/integration/` directory
+- **End-to-end tests** in `tests/e2e/` directory
+- **pytest-django** for Django testing utilities
+- **factory-boy** for creating test data
+- **pytest-mock** for mocking in tests
+- **pytest-asyncio** for async testing
+- **Coverage** with pytest-cov
 
 #### 9.4 Development Commands
 ```bash
-# Development
-cargo run                    # Run the application
-cargo test                   # Run all tests
-cargo test -- --nocapture    # Run tests with output
-cargo clippy                 # Lint checking
-cargo fmt                    # Code formatting
-cargo watch -x run          # Auto-reload during development
+# Environment setup
+python -m venv venv
+source venv/bin/activate  # Linux/macOS
+# venv\Scripts\activate   # Windows
 
-# Database
-sqlx migrate info            # Check migration status
-sqlx migrate run             # Run migrations
-sqlx migrate revert          # Revert last migration
+# Install dependencies (Poetry)
+poetry install
+poetry install --with dev  # Include dev dependencies
 
-# gRPC development
-cargo build                  # Generates protobuf code
-grpcurl -plaintext localhost:50051 list  # List gRPC services
+# Install dependencies (pip)
+pip install -r requirements/development.txt
+
+# Development server
+python manage.py runserver
+python manage.py runserver 0.0.0.0:8000  # Custom host/port
+
+# Database operations
+python manage.py makemigrations
+python manage.py migrate
+python manage.py createsuperuser
+
+# Testing
+pytest                           # Run all tests
+pytest tests/unit/               # Run unit tests
+pytest tests/integration/        # Run integration tests
+pytest -v                        # Verbose output
+pytest --cov=apps                # Run with coverage
+pytest --cov-report=html         # HTML coverage report
+
+# Code quality
+black .                          # Format code
+isort .                          # Sort imports
+flake8 .                         # Lint code
+mypy .                           # Type checking
+pre-commit run --all-files       # Run all pre-commit hooks
+
+# Django management
+python manage.py shell           # Django shell
+python manage.py collectstatic   # Collect static files
+python manage.py check           # Django system check
+python manage.py dbshell         # Database shell
+
+# Celery (if using)
+celery -A config worker -l info  # Start Celery worker
+celery -A config beat -l info    # Start Celery beat scheduler
 ```
 
 #### 9.5 Environment Configuration
-- **.env files** for local development
-- **Environment variables** for production
-- **Config struct** for type-safe configuration
-- **Default values** for optional configuration
+- **.env files** for local development environment variables
+- **Environment variables** for production deployment
+- **django-environ** for environment-based configuration
+- **Multiple settings files** for different environments
+- **Docker Compose** for development environment setup
 
 ### 10. Performance & Security Guidelines
 
@@ -464,65 +509,81 @@ grpcurl -plaintext localhost:50051 list  # List gRPC services
 - **Health check endpoints** for service monitoring
 - **Distributed tracing** for complex operations
 
-## Rust-Specific Implementation Rules
+## Python-Specific Implementation Rules
 
-### 11. Ownership and Memory Safety
-- **Follow Rust ownership rules** strictly - no unsafe code unless absolutely necessary
-- **Use Result<T, E> and Option<T> appropriately** for error handling
-- **Prefer borrowed references** over owned values when possible
-- **Implement proper lifetime management** for references
+### 11. Code Style and Type Safety
+- **Follow PEP 8** for code style and formatting consistently
+- **Use type hints** consistently across all functions and methods
+- **Use dataclasses** for data containers with type annotations
+- **Prefer composition over inheritance** for better testability
+- **Use abstract base classes (ABCs)** for defining interfaces
+- **Implement proper exception handling** with try/except blocks and exception chaining
 
-### 12. Trait Design and Implementation
-- **Define clear trait boundaries** for abstractions
-- **Use traits for dependency injection** and inversion of control
-- **Implement traits consistently** across the codebase
-- **Consider default implementations** for common behavior
+### 12. Object-Oriented Design Patterns
+- **Define clear interface boundaries** using abstract base classes
+- **Use dependency injection** for loose coupling between components
+- **Implement design patterns** consistently across the codebase
+- **Consider composition over inheritance** for better flexibility
+- **Use mixins** for reusable behavior in Django models/views
+- **Implement proper encapsulation** with private/protected attributes
 
-### 13. Module Organization
+### 13. Module and Package Organization
 - **Follow the directory structure** defined in section 7.1
-- **Each module has a mod.rs file** for public API exports
+- **Each module has an __init__.py file** for package structure
 - **Keep modules focused** - single responsibility per module
-- **Use pub(crate)** for items shared within the crate
-- **Prefer re-exports** at module level for clean public APIs
+- **Use proper imports** and relative imports within packages
+- **Prefer explicit exports** at module level for clean public APIs
+- **Avoid circular imports** through careful dependency management
 
 ### 14. Async Programming Patterns
 - **Use async/await patterns** for I/O operations
-- **Implement proper error handling** with async Result types
-- **Use tokio runtime** consistently
-- **Handle cancellation** appropriately in async code
-- **Use tokio synchronization primitives** for concurrency
+- **Implement proper error handling** with async try/except blocks
+- **Use asyncio consistently** throughout the async codebase
+- **Handle cancellation** appropriately in async functions
+- **Use proper synchronization primitives** for concurrency
+- **Consider Django's async views** for async operations
+- **Use async database operations** with Django's async ORM when available
 
 ### 15. Testing Strategy
-- **Use #[cfg(test)] modules** for unit tests
-- **Mock external dependencies** using mockall traits
-- **Implement property-based testing** with proptest
-- **Create integration tests** in tests/ directory
+- **Use pytest framework** for all testing (unit, integration, e2e)
+- **Mock external dependencies** using pytest-mock and unittest.mock
+- **Use factory-boy** for creating test data and fixtures
+- **Create integration tests** in tests/integration/ directory
 - **Follow AAA pattern**: Arrange, Act, Assert
-- **Name tests descriptively**: `should_<expected_behavior>_when_<condition>`
+- **Name tests descriptively**: `test_<expected_behavior>_when_<condition>`
+- **Use parametrized tests** for testing multiple scenarios
+- **Test async functions** with pytest-asyncio
+- **Achieve high test coverage** with pytest-cov
 
 ## Code Quality Standards
 
 ### 16. Clean Code Principles
-- **Use meaningful, intention-revealing names** following Rust conventions
+- **Use meaningful, intention-revealing names** following Python conventions (snake_case)
 - **Write small functions** that do one thing and do it well
 - **Prefer self-documenting code**; use comments to explain "why" not "what"
-- **Follow rustfmt formatting** consistently
+- **Follow Black formatting** consistently with isort for imports
 - **Implement explicit error handling** with meaningful messages
 - **Eliminate code duplication** (DRY principle)
+- **Use comprehensions** for simple transformations
+- **Follow Pythonic idioms** and conventions
 
 ### 17. Error Handling
-- **Use Result<T, E> for fallible operations**
-- **Define custom error types** using thiserror or anyhow
-- **Implement proper error propagation** with ? operator
-- **Provide clear, actionable error messages**
-- **Handle errors at appropriate boundaries**
+- **Use try/except blocks** for fallible operations
+- **Define custom exception classes** inheriting from appropriate base exceptions
+- **Implement proper exception chaining** with `raise ... from`
+- **Provide clear, actionable error messages** with context
+- **Handle errors at appropriate boundaries** (domain, application, presentation)
+- **Use context managers** (`with` statements) for resource management
+- **Log exceptions appropriately** for debugging and monitoring
 
 ### 18. Documentation Standards
-- **Use /// for public API documentation**
-- **Document all traits and their methods**
-- **Include examples in documentation**
-- **Explain complex business logic** in code comments
+- **Use docstrings** for all public modules, classes, and functions (Google/NumPy style)
+- **Document all abstract base classes and their methods**
+- **Include examples in documentation** with doctest format
+- **Explain complex business logic** in code comments when necessary
 - **Maintain README** with project overview and setup instructions
+- **Use type hints** as documentation for function signatures
+- **Document API endpoints** with OpenAPI/Swagger specifications
 
 ## Development Workflow
 
@@ -559,7 +620,8 @@ grpcurl -plaintext localhost:50051 list  # List gRPC services
 - **Maintain consistency** with existing code patterns
 - **Consider long-term maintainability** in all decisions
 - **Follow the principle of least surprise** in API design
-- **Use Rust idioms** and follow community best practices
+- **Use Python idioms** and follow community best practices (PEP 8, type hints)
+- **Consider Django's conventions** and built-in features first
 
 ### 23. Code Review Checklist
 Before completing any task, verify:
@@ -568,32 +630,39 @@ Before completing any task, verify:
 - [ ] Adheres to SOLID principles
 - [ ] Has appropriate tests with good coverage
 - [ ] Uses meaningful names and clear structure
-- [ ] Handles errors appropriately with Result types
-- [ ] Includes necessary documentation with ///
-- [ ] Follows Rust naming conventions and idioms
+- [ ] Handles errors appropriately with try/except blocks
+- [ ] Includes necessary documentation with docstrings
+- [ ] Follows Python naming conventions and idioms (PEP 8)
 - [ ] Maintains architectural boundaries
 - [ ] Implements proper logging where needed
-- [ ] Uses traits for abstractions
-- [ ] Follows async/await patterns for I/O
+- [ ] Uses abstract base classes for abstractions
+- [ ] Follows async/await patterns for I/O operations
+- [ ] Includes type hints for all functions and methods
+- [ ] Passes Black, isort, flake8, and mypy checks
 
 ### 24. Project-Specific Requirements
-- **Use Cargo** for dependency management
+- **Use Poetry** (recommended) or pip-tools for dependency management
 - **Follow semantic versioning** for releases
-- **Implement proper logging** with tracing crate
-- **Use serde** for serialization/deserialization
-- **Consider SQLx** for database operations
-- **Use clap** for CLI interfaces
-- **Implement proper configuration** management
+- **Implement proper logging** with Python's logging module and structlog
+- **Use Pydantic** for data validation and serialization
+- **Use Django ORM** for database operations
+- **Use Django REST Framework** for API development
+- **Implement proper configuration** management with django-environ
+- **Use pytest** for all testing needs
+- **Format code with Black** and sort imports with isort
+- **Run type checking with mypy** for type safety
 
 ## Continuous Integration
 
 ### 25. CI/CD Requirements
-- **Run cargo test** in CI pipeline
-- **Use cargo clippy** for linting
-- **Run cargo fmt** for formatting checks
-- **Security scanning** for dependencies
+- **Run pytest** in CI pipeline with coverage reporting
+- **Use Black, isort, flake8** for code quality checks
+- **Run mypy** for type checking
+- **Security scanning** for dependencies with safety or bandit
 - **Performance benchmarks** where applicable
 - **Documentation generation** and deployment
+- **Docker image building** and testing
+- **Environment-specific testing** (development, staging, production)
 
 ### 26. Commit Message Standards
 - **Use conventional commit format**: type(scope): description
@@ -607,18 +676,21 @@ Before completing any task, verify:
 
 ### 27. Daily Development Practices
 - **Always run tests** before committing
-- **Use cargo check** frequently during development
-- **Apply clippy suggestions** for code quality
-- **Format code** with cargo fmt
+- **Use Python type checkers** frequently during development
+- **Apply Black and isort** for code formatting
+- **Run flake8 and mypy** for code quality
 - **Review changes** for architectural compliance
 - **Update documentation** when changing APIs
+- **Use pre-commit hooks** to automate quality checks
 
 ### 28. Long-term Maintainability
 - **Prefer explicit over implicit** code
-- **Keep dependencies** minimal and updated
+- **Keep dependencies** minimal and updated (use `pip-audit` or `safety`)
 - **Implement feature flags** for experimental features
 - **Monitor performance** and optimize bottlenecks
 - **Plan for scalability** in architectural decisions
 - **Maintain backward compatibility** when possible
+- **Regular security updates** and dependency management
+- **Comprehensive test coverage** with automated testing
 
-Remember: These guidelines are principles to help create maintainable, scalable, and robust Rust software systems. When in doubt, prioritize clarity, safety, and architectural integrity over cleverness or convenience.
+Remember: These guidelines are principles to help create maintainable, scalable, and robust Python software systems. When in doubt, prioritize clarity, type safety, and architectural integrity over cleverness or convenience.
